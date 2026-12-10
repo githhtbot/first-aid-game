@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>보건실 타이쿤 - 보건실 공간</title>
+<meta name="claude:search" content="보건교사용 응급처치 게임의 보건실 화면 프로토타입입니다. 침대, 처치용 드레싱 카트(상단 트레이와 서랍 6칸), 투약 보관함을 터치해 안의 물품을 확인합니다. 보건실 타이쿤, 응급처치 시뮬레이션과 비슷합니다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--ink:#2b2b2b;--card:#fff;--wall:#e8f3f1;--floor:#d9c7a8;--line:#b9c9c6;--accent:#e4572e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1f1e;--ink:#f1f1f1;--card:#2a2d2c;--line:#4a5553}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:12px}
+h1{font-size:18px;margin:0 0 8px}
+.room{background:var(--wall);border-radius:14px;border:2px solid var(--line);overflow:hidden;color:#2b2b2b}
+.wall{display:grid;grid-template-columns:1fr;gap:10px;padding:12px}
+.floor{background:var(--floor);padding:12px;display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.floor{grid-template-columns:1fr 1.2fr}}
+.cab{background:#fff;border:3px solid #8aa5a1;border-radius:10px;padding:8px}
+.cab h2,.cart h2,.bed h2{font-size:14px;margin:0 0 6px}
+.shelves{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.shelf{border:2px solid #8aa5a1;border-radius:8px;background:#f7fbfa;padding:8px 4px;text-align:center;font-size:12px;cursor:pointer;min-height:64px}
+.shelf b{display:block;font-size:22px}
+.shelf.on,.drawer.on{outline:3px solid var(--accent)}
+.bed{background:#fff;border-radius:10px;border:3px solid #9aa;padding:8px}
+.mattress{height:70px;background:#cfe6f5;border-radius:8px 8px 4px 4px;position:relative;margin-top:4px;border-bottom:8px solid #7a8a99}
+.pillow{position:absolute;left:8px;top:10px;width:56px;height:32px;background:#fff;border-radius:10px}
+.cart{background:#e7eef2;border:3px solid #7a8a99;border-radius:10px;padding:8px}
+.tray{background:#fff;border:2px solid #7a8a99;border-radius:8px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:#f3f7f9;border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:12px;cursor:pointer}
+.drawers{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.drawer{background:#c9d4db;border:2px solid #6c7d8a;border-radius:6px;padding:12px 4px;text-align:center;font-size:12px;cursor:pointer;position:relative}
+.drawer::after{content:"";display:block;width:34px;height:5px;background:#6c7d8a;border-radius:3px;margin:6px auto 0}
+.drawer b{font-size:16px}
+.wheels{display:flex;justify-content:space-around;margin-top:4px;font-size:16px}
+.info{margin-top:12px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:90px}
+.info h3{margin:0 0 6px;font-size:15px}
+.items{display:flex;flex-wrap:wrap;gap:6px}
+.items span{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px}
+.hint{opacity:.7;font-size:13px}
+.beds{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.beds .bed h2{font-size:13px}
+.sink{grid-column:1/-1;background:#fff;border:3px solid #9aa;border-radius:10px;padding:8px;cursor:pointer}
+.sink h2{font-size:13px;margin:0 0 6px}
+.basin{height:44px;background:#e3eef3;border:3px solid #8fa3ad;border-radius:6px 6px 22px 22px;position:relative}
+.tap{position:absolute;left:50%;top:-14px;width:12px;height:16px;margin-left:-6px;background:#8fa3ad;border-radius:4px 4px 0 0}
+.ice{grid-column:1/-1;background:#fff;border:3px solid #9aa;border-radius:10px;padding:8px;cursor:pointer}
+.ice h2{font-size:13px;margin:0 0 6px}
+.packs{display:flex;gap:8px}
+.packs span{width:38px;height:26px;background:#bfe3ff;border:2px solid #6fa8d6;border-radius:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mbtn{font-family:inherit;font-size:14px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.guide{grid-column:1/-1;background:#fff;border:3px solid #9aa;border-radius:10px;padding:8px}
+.guide h2{font-size:13px;margin:0 0 6px}
+.guide .items span{background:#fff4d6;cursor:pointer}
+.steps{margin:0 0 10px;padding-left:22px;line-height:1.7}
+.chip2{cursor:pointer}
+.game{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.hud{font-size:13px;margin-bottom:6px;min-height:0}
+.pt{display:flex;gap:8px}
+.pc{flex:1;border:2px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.pe{font-size:36px}
+.pl{margin:4px 0}
+.fb{min-height:20px;font-weight:600}
+.nm{font-family:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px;margin-top:8px;width:80%;max-width:260px;background:var(--bg);color:var(--ink)}
+.gbtn.alt{background:#5b7d8a}
+.rk{text-align:left;margin:6px auto;max-width:360px;padding-left:26px;line-height:1.7}
+.rk .me{font-weight:700;color:var(--accent)}
+.gbtn{margin-top:8px;font-family:inherit;font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+#info[data-src=d] .items span{cursor:pointer;outline:1px dashed var(--line)}
+.tabs{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.tabs button{flex:1;padding:12px;font-size:15px;font-family:inherit;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button.on{outline:3px solid var(--accent)}
+</style>
+</head>
+<body>
+<h1 class="top">🏥 보건실 <button id="manBtn" class="mbtn">📖 처치 매뉴얼</button></h1>
+<div class="game"><div id="hud" class="hud"></div><div id="gbox"></div></div>
+<div class="room">
+  <div class="wall">
+    <div class="cab"><h2>💊 투약 보관함</h2><div class="shelves" id="shelves"></div></div>
+  </div>
+  <div class="floor">
+    <div class="beds"><div class="bed" data-n="1"><h2>🛏️ 침대 1</h2><div class="mattress"><div class="pillow"></div></div></div><div class="bed" data-n="2"><h2>🛏️ 침대 2</h2><div class="mattress"><div class="pillow"></div></div></div><div class="sink" id="sink"><h2>🚰 세면대</h2><div class="basin"><span class="tap"></span></div></div><div class="ice" id="ice"><h2>🧊 아이스팩</h2><div class="packs"><span></span><span></span><span></span></div></div><div class="guide"><h2>🗣️ 보건지도</h2><div class="items" id="gitems"></div></div></div>
+    <div class="cart">
+      <h2>🛒 처치용 드레싱 카트</h2>
+      <div class="tray" id="tray"></div>
+      <div class="drawers" id="drawers"></div>
+      <div class="wheels"><span>⚫</span><span>⚫</span></div>
+    </div>
+  </div>
+</div>
+<div class="tabs"><button id="callTab">📞 보호자 연락</button><button id="call119">🚨 119 신고</button></div>
+<div class="info" id="info"><p class="hint">침대, 카트, 서랍, 투약 보관함을 터치해 보세요.</p></div>
+<script>
+const TRAY=["거즈","소독제","드레싱 밴드","면봉","연고","일회용 식염수","플라스타","뿌리는 파스","일회용 소독솔"];
+const DRAWERS=[
+ {t:"측정 도구",e:"🩺",i:["혈압계","체온계","산소포화도 측정기","혈당 측정기"]},
+ {t:"고정 도구",e:"🦴",i:["부목","붕대"]},
+ {t:"지혈",e:"🩸",i:["치과용 지혈솜 (코피 날 때)"]},
+ {t:"외상 처치 용품",e:"🩹",i:["여분의 드레싱 밴드","폼 드레싱 (듀오덤, 메디폼)","스테리스트립","화상용 번 스프레이","화상 연고"]},
+ {t:"가시·바늘",e:"📍",i:["가시 제거용 핀셋","일회용 바늘"]},
+ {t:"눈 관리",e:"👁️",i:["인공눈물","안약류","안대"]}
+];
+const MEDS=[
+ {t:"해열진통제",e:"🌡️"},{t:"소염진통제",e:"💊"},{t:"위장관 운동 조절제",e:"🔄"},
+ {t:"소화제",e:"🫃"},{t:"감기약",e:"🤧"},{t:"알레르기 약",e:"🌼"},{t:"복통설사약",e:"🧪"}
+];
+const info=document.getElementById("info");
+function show(title,items,note){info.dataset.src="";
+  info.innerHTML="<h3>"+title+"</h3>"+(items?'<div class="items">'+items.map(x=>"<span>"+x+"</span>").join("")+"</div>":"")+(note?'<p class="hint">'+note+"</p>":"");
+}
+function clearOn(){document.querySelectorAll(".on").forEach(e=>e.classList.remove("on"))}
+const tray=document.getElementById("tray");
+TRAY.forEach(n=>{const c=document.createElement("div");c.className="chip";c.textContent=n;c.onclick=()=>{clearOn();show("카트 윗칸: "+n,null,"맨 위 트레이에 항상 꺼내 놓는 물품입니다.")};tray.appendChild(c)});
+const dr=document.getElementById("drawers");
+DRAWERS.forEach((d,k)=>{const el=document.createElement("div");el.className="drawer";el.innerHTML="<b>"+(k+1)+"</b><br>"+d.e+" "+d.t;
+ el.onclick=()=>{clearOn();el.classList.add("on");show((k+1)+"번 서랍 · "+d.t,d.i);info.dataset.src="d"};dr.appendChild(el)});
+const sh=document.getElementById("shelves");
+MEDS.forEach(m=>{const el=document.createElement("div");el.className="shelf";el.innerHTML="<b>"+m.e+"</b>"+m.t;
+ el.onclick=()=>{clearOn();el.classList.add("on");show("투약 보관함 · "+m.t,null,"나중에 증상에 맞는 약을 고르는 단계에서 사용합니다.")};sh.appendChild(el)});
+document.querySelectorAll(".bed").forEach(b=>{b.onclick=()=>{clearOn();show("침대 "+b.dataset.n+"번",["환자가 누워 쉬거나 처치를 받는 자리입니다."])}});
+document.getElementById("sink").onclick=()=>{clearOn();show("세면대",["흐르는 물을 쓰는 자리입니다."])};
+document.getElementById("ice").onclick=()=>{clearOn();show("아이스팩",["냉찜질이 필요할 때 쓰는 물품입니다."])};
+const call119=document.getElementById("call119");
+call119.onclick=()=>{clearOn();call119.classList.add("on");show("🚨 119 신고",null,"119 신고 내용은 준비 중입니다.")};
+const GUIDE=["고개 숙이세요","눈 비비지 마세요","앞이 흐리게 보이나요?","감기약 먹고 있는 게 있나요?"];
+const gi=document.getElementById("gitems");
+GUIDE.forEach(g=>{const s=document.createElement("span");s.textContent=g;s.onclick=()=>{clearOn();show("🗣️ 보건지도",[g],"환자에게 건네는 말입니다.")};gi.appendChild(s)});
+const MAN=[
+{t:"찰과상",s:["식염수로 씻어내기","소독","연고","드레싱 밴드"]},
+{t:"열상",s:["식염수로 씻어내기","스테리스트립으로 상처 고정","거즈로 덮기","보호자에게 병원 진료 안내"]},
+{t:"종이나 커터칼 등에 베인 경우",s:["소독","연고","드레싱 밴드"]},
+{t:"화상 - 물집 없이 빨갛게만 변함",s:["찬물에 식히기","화상용 번스프레이","거즈"]},
+{t:"화상 - 물집 있고 터짐",s:["찬물에 식히기","화상 연고","거즈"]},
+{t:"염좌",s:["뿌리는 파스","눈으로 봤을 때 변형이 보이면 부목 적용 후 붕대로 고정","플라스타로 붕대 고정","얼음찜질","보호자 연락"]},
+{t:"골절 의심",s:["부목 적용 후 붕대 고정","플라스타로 붕대 고정 후 얼음찜질 하면서 보호자 연락","변형이 너무 심한 경우 119 신고"]},
+{t:"코피",s:["고개 숙이도록 함","치과용 지혈솜으로 코 막기"]},
+{t:"가시 박힘",s:["일회용 소독솜으로 부위 소독","일회용 바늘로 가시 제거 (가시가 튀어나와 있는 경우 핀셋으로만 제거)","제거 부위 소독 후 연고, 밴드 적용"]},
+{t:"안구건조, 안구 이물질",s:["인공눈물로 눈 세척"]},
+{t:"눈 가려움",s:["안약 적용","눈 비비지 말도록 지도","필요시 안대 적용"]},
+{t:"머리 부딪힘",s:["뇌진탕 증세(어지럽거나 토하는 증상) 있는지 묻기","뇌진탕 증세 없는 경우 얼음찜질 하면서 안정","뇌진탕 증세 있는 경우 보호자 연락"]},
+{t:"어지러움",s:["혈압 측정","침상 안정"]},
+{t:"두통",s:["체온 및 혈압 측정","해열진통제 복용","약 먹었는데도 두통 있는 경우 침상 안정","열이 38도 이상일 경우 보호자 연락"]},
+{t:"구토를 동반한 심한 두통",s:["앞을 보는데 시야 이상 있는지 물어보기","있다고 하면 혈압 측정하면서 동시에 119 신고"]},
+{t:"찰과상인데 진물이 심하거나 깊은 상처",s:["식염수로 세척","소독","메디폼 적용"]},
+{t:"복통, 설사",s:["체온 측정","복통설사약 투약"]},
+{t:"감기",s:["체온 측정","먹고 있는 감기약 물어보기","감기약 투여"]}
+];
+function manList(){clearOn();info.dataset.src="";info.innerHTML='<h3>📖 처치 매뉴얼</h3><div class="items" id="ml"></div>';const ml=document.getElementById("ml");MAN.forEach((m,k)=>{const b=document.createElement("span");b.className="chip2";b.textContent=(k+1)+". "+m.t;b.onclick=()=>manShow(k);ml.appendChild(b)})}
+function manShow(k){const m=MAN[k];info.dataset.src="";info.innerHTML='<h3>'+(k+1)+'번 · '+m.t+'</h3><ol class="steps">'+m.s.map(x=>'<li>'+x+'</li>').join('')+'</ol><div class="items"><span class="chip2" id="back">← 목록</span></div>';document.getElementById("back").onclick=manList}
+const SO='소독제|일회용 소독솜',BD='드레싱 밴드|여분의 드레싱 밴드',FOAM='폼 드레싱 (듀오덤, 메디폼)',SAL='일회용 식염수';
+const PAT=[
+{m:0,e:'🤕',l:'넘어져서 무릎이 쓸렸어요!',s:[SAL,SO,'연고',BD]},
+{m:1,e:'😖',l:'친구랑 부딪혀서 팔이 찢어졌어요!',s:[SAL,'스테리스트립','거즈','보호자 연락']},
+{m:2,e:'😣',l:'종이에 손가락을 베였어요!',s:[SO,'연고',BD]},
+{m:3,e:'😭',l:'앗 뜨거! 손이 빨개졌어요!',s:['세면대','화상용 번 스프레이','거즈']},
+{m:4,e:'😫',l:'뜨거운 물에 데어서 물집이 터졌어요!',s:['세면대','화상 연고','거즈']},
+{m:5,e:'🤕',l:'발목을 삐었어요! (겉모양은 괜찮아요)',s:['뿌리는 파스','붕대','플라스타','아이스팩','보호자 연락']},
+{m:6,e:'😰',l:'넘어졌는데 팔이 너무 아파요. 부러진 것 같아요!',s:['부목','붕대','플라스타','아이스팩','보호자 연락']},
+{m:7,e:'🩸',l:'코피가 나요!',s:['고개 숙이세요','치과용 지혈솜']},
+{m:8,e:'😣',l:'손에 가시가 박혔어요! (살 속에 박혀 있어요)',s:['일회용 소독솜','일회용 바늘',SO,'연고',BD]},
+{m:9,e:'😑',l:'눈이 뻑뻑하고 뭐가 들어간 것 같아요.',s:['인공눈물']},
+{m:10,e:'🥺',l:'눈이 너무 가려워요!',s:['안약류','눈 비비지 마세요','안대']},
+{m:11,e:'😵',l:'머리를 부딪혔어요. 어지럽거나 토할 것 같진 않아요.',s:['아이스팩','침대']},
+{m:11,e:'🤢',l:'머리를 부딪혔어요. 어지럽고 토할 것 같아요.',s:['보호자 연락']},
+{m:12,e:'😵‍💫',l:'어지러워요...',s:['혈압계','침대']},
+{m:13,e:'🤕',l:'머리가 아파요.',s:['체온계','혈압계','해열진통제','침대']},
+{m:14,e:'😖',l:'머리가 깨질 것 같고 토할 것 같아요!',s:['앞이 흐리게 보이나요?','혈압계','119 신고']},
+{m:15,e:'😣',l:'상처가 깊고 진물이 많이 나요.',s:[SAL,SO,FOAM]},
+{m:16,e:'😖',l:'배가 아프고 설사가 나요.',s:['체온계','복통설사약']},
+{m:17,e:'🤧',l:'콜록콜록, 목이 아파요.',s:['체온계','감기약 먹고 있는 게 있나요?','감기약']}
+];
+const EV=[
+{a:15,b:18,w:'구토를 동반한 심한 두통은 위험 신호일 수 있어 먼저 확인해야 하고, 감기 증상은 잠시 기다릴 수 있어요.'},
+{a:6,b:8,w:'골절이 의심되면 움직이지 않게 먼저 고정해야 하고, 가시 박힘은 그다음에 처치해도 돼요.'},
+{a:7,b:0,w:'코피는 출혈이 계속되므로 먼저 지혈하고, 쓸린 상처는 그다음에 처치해요.'},
+{a:12,b:13,w:'머리를 부딪힌 뒤 어지럽고 토할 것 같으면 뇌진탕을 의심해야 하므로 먼저 보호자에게 연락해요.'}
+];
+let G={on:false};
+const SH=a=>[...a].sort(()=>Math.random()-.5);
+const gb=document.getElementById('gbox'),hd=document.getElementById('hud');
+function hud(){if(!G.on){hd.textContent='';return}const L=G.c<10?1:G.c<20?2:3;hd.textContent='LV.'+L+' '+['단일','연계','복합'][L-1]+' 처치 · 치료 '+G.c+'/30 · '+'❤️'.repeat(G.h)+'🖤'.repeat(3-G.h)+' · 📖 '+G.m+'/5'}
+function build(){const lv=n=>PAT.map((p,i)=>i).filter(i=>{const c=PAT[i].s.length;return n==1?c<=2:n==2?c==3:c>=4});
+const q=SH([...lv(1),...lv(1)]).slice(0,10).map(i=>({i}));const ev=SH([0,1,2,3]);
+[[2,ev.slice(0,2)],[3,ev.slice(2)]].forEach(([n,es])=>{const a=SH(lv(n)).slice(0,6).map(i=>({i}));es.forEach(e=>a.splice(Math.floor(Math.random()*(a.length+1)),0,{e}));q.push(...a)});return q}
+function startGame(){G={on:true,h:3,c:0,m:5,q:build(),st:null,f:''};hud();next()}
+function next(){if(G.h<=0)return end(0);if(G.c>=30)return end(1);const q=G.q.shift();if(!q)return end(1);if(q.e!=null)evShow(EV[q.e]);else startP([q.i])}
+function startP(l){G.pl=l;G.pi=0;loadP()}
+function loadP(){const p=PAT[G.pl[G.pi]];G.st=p.s.map(x=>x.split('|'));G.k=0;G.f='';card()}
+function card(){const p=PAT[G.pl[G.pi]];gb.innerHTML=`<div class='pc'><div class='pe'>${p.e}</div><div class='pl'>“${p.l}”</div><div class='hint'>필요한 처치 ${G.st.length}단계 중 ${G.k}단계 완료</div><div class='fb'>${G.f}</div></div>`;hud()}
+function act(id){if(!G.st)return;if(G.st[G.k].includes(id)){G.k++;G.f='✅ '+id;if(G.k>=G.st.length){G.st=null;G.c++;hud();return fin()}}else{G.h--;G.f='❌ 지금 필요한 처치가 아니에요. 하트 -1';if(G.h<=0){G.st=null;return end(0)}}card()}
+function fin(){const p=PAT[G.pl[G.pi]],last=G.pi+1>=G.pl.length;gb.innerHTML=`<div class='pc'><div class='pe'>😊</div><div><b>치료 완료!</b></div><div class='hint'>정답 해설 · ${MAN[p.m].t}: ${MAN[p.m].s.join(' → ')}</div><button class='gbtn' id='nx'>${last?'다음 환자':'이어서 다음 환자'}</button></div>`;document.getElementById('nx').onclick=()=>{if(G.c>=30)return end(1);if(last)next();else{G.pi++;loadP()}}}
+function evShow(e){G.ev=e;const ids=SH([e.a,e.b]);gb.innerHTML=`<div class='hint'>⚠️ 환자 두 명이 동시에 왔어요! 누구를 먼저 처치할까요?</div><div class='pt'>`+ids.map(i=>`<div class='pc'><div class='pe'>${PAT[i].e}</div><div class='pl'>“${PAT[i].l}”</div><button class='gbtn' data-i='${i}'>먼저 처치하기</button></div>`).join('')+`</div>`;gb.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.i))}
+function choose(i){const e=G.ev,ok=i==e.a;if(!ok){G.h--;hud()}gb.innerHTML=`<div class='pc'><div><b>${ok?'✅ 정답!':'❌ 우선순위가 달라요. 하트 -1'}</b></div><div class='hint'>${e.w}</div><button class='gbtn' id='go'>처치 시작</button></div>`;document.getElementById('go').onclick=()=>G.h<=0?end(0):startP([e.a,e.b])}
+function end(w){G.on=false;G.st=null;hd.textContent='';gb.innerHTML=`<div class='pc'><div class='pe'>${w?'🏆':'😢'}</div><div><b>${w?'골든타임 수호자 달성! 30명을 모두 치료했어요.':'하트를 모두 잃었어요. 치료한 환자 '+G.c+'명'}</b></div><button class='gbtn' id='again'>다시 하기</button></div>`;document.getElementById('again').onclick=startGame}
+gb.innerHTML=`<div class='pc'><div class='pe'>🚑</div><div><b>골든타임 수호자</b></div><div class='hint'>30명의 환자를 치료하세요! 하트는 3개, 매뉴얼은 5번까지만 볼 수 있어요.</div><button class='gbtn' id='st'>근무 시작하기</button></div>`;
+document.getElementById('st').onclick=startGame;
+let DB=null;
+if(window.claude&&claude.use)claude.use('db').then(d=>{DB=d}).catch(()=>{});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lget=()=>{try{return JSON.parse(localStorage.getItem('hr_rank')||'[]')}catch(e){return[]}};
+async function save(r){try{if(DB){await DB.collection('scores').doc(r.ts+'-'+Math.random().toString(36).slice(2,7)).set(r);return}}catch(e){}try{const a=lget();a.push(r);localStorage.setItem('hr_rank',JSON.stringify(a.slice(-200)))}catch(e){}}
+async function ranks(){let a=[];try{if(DB){const s=await DB.collection('scores').orderBy('score','desc').limit(100).get();a=s.docs.map(d=>d.data())}else a=lget()}catch(e){a=lget()}return a.filter(r=>r&&typeof r.score=='number').sort((x,y)=>y.score-x.score||x.used-y.used).slice(0,10)}
+async function showRank(id,me){const a=await ranks(),el=document.getElementById(id);if(!el)return;el.innerHTML=`<div class='hint'>🏆 랭킹 TOP 10 ${DB?'(전체)':'(이 기기)'}</div>`+(a.length?`<ol class='rk'>`+a.map(r=>`<li class='${me&&r.ts==me.ts?'me':''}'>${esc(r.name)} — ${r.score}명 (${Math.floor(r.used/60)}분 ${r.used%60}초)</li>`).join('')+`</ol>`:`<div class='hint'>아직 기록이 없어요.</div>`)}
+function hud(){if(!G.on){hd.textContent='';return}const L=G.c<10?1:G.c<20?2:3,r=Math.max(0,Math.ceil((G.end-Date.now())/1000));hd.textContent=G.n+' · ⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' · LV.'+L+' · 치료 '+G.c+'명 · '+'❤️'.repeat(G.h)+'🖤'.repeat(3-G.h)+' · 📖 '+G.m+'/5'}
+function startGame(n){G={on:true,n:n,h:3,c:0,m:5,q:build(),st:null,f:'',s:Date.now(),end:Date.now()+600000};G.tm=setInterval(()=>{hud();if(Date.now()>=G.end)end(2)},1000);hud();next()}
+function next(){if(G.h<=0)return end(0);if(!G.q.length)G.q=SH([...PAT.map((p,i)=>({i})),...EV.map((x,e)=>({e}))]);const q=G.q.shift();if(q.e!=null)evShow(EV[q.e]);else startP([q.i])}
+function fin(){const p=PAT[G.pl[G.pi]],last=G.pi+1>=G.pl.length;gb.innerHTML=`<div class='pc'><div class='pe'>😊</div><div><b>치료 완료!</b></div><div class='hint'>정답 해설 · ${MAN[p.m].t}: ${MAN[p.m].s.join(' → ')}</div><button class='gbtn' id='nx'>${last?'다음 환자':'이어서 다음 환자'}</button></div>`;document.getElementById('nx').onclick=()=>{if(last)next();else{G.pi++;loadP()}}}
+async function end(w){if(!G.on)return;G.on=false;G.st=null;clearInterval(G.tm);hd.textContent='';const used=Math.min(600,Math.round((Date.now()-G.s)/1000)),rec={name:G.n,score:G.c,used,ts:Date.now()};gb.innerHTML=`<div class='pc'><div class='pe'>${w==2?'⏰':'😢'}</div><div><b>${w==2?'시간 종료!':'하트를 모두 잃었어요.'} ${esc(rec.name)}님이 치료한 환자: ${rec.score}명</b></div><div id='rk' class='hint'>랭킹 저장 중...</div><button class='gbtn' id='again'>처음으로</button></div>`;document.getElementById('again').onclick=home;await save(rec);showRank('rk',rec)}
+function home(){gb.innerHTML=`<div class='pc'><div class='pe'>🚑</div><div><b>골든타임 수호자</b></div><div class='hint'>10분 동안 최대한 많은 환자를 치료하세요! 하트는 3개, 매뉴얼은 5번까지만 볼 수 있어요.</div><input id='nm' class='nm' maxlength='10' placeholder='이름을 입력하세요'><br><button class='gbtn' id='st2'>근무 시작하기</button> <button class='gbtn alt' id='rk2'>🏆 랭킹 보기</button><div id='rk'></div></div>`;document.getElementById('st2').onclick=()=>{const n=document.getElementById('nm').value.trim();if(!n){document.getElementById('nm').focus();return}startGame(n)};document.getElementById('rk2').onclick=()=>showRank('rk')}
+PAT.push(
+{m:11,e:'🤔',l:'머리를 부딪혔어요.',q:{ask:'어지럽거나 토할 것 같니?',a:[['아니요, 괜찮아요.',11],['네, 어지럽고 토할 것 같아요.',12]]},s:['어지럽거나 토할 것 같니?']},
+{m:13,e:'🤔',l:'머리가 아파요.',q:{ask:'앞이 흐리게 보이나요?',a:[['아니요, 잘 보여요.',14],['네, 앞이 흐릿해요.',15]]},s:['앞이 흐리게 보이나요?']},
+{m:9,e:'🤔',l:'눈이 불편해요.',q:{ask:'눈이 가려운가요?',a:[['네, 너무 가려워요!',10],['아니요, 뻑뻑하고 이물감이 있어요.',9]]},s:['눈이 가려운가요?']},
+{m:5,e:'🤔',l:'선생님 발이 돌아간 것 같아요ㅠ',q:{ask:'발을 아예 디딜 수 없니?',a:[['아니요, 아프지만 디딜 수는 있어요.',5],['네, 아파서 아예 디딜 수 없어요.',6]]},s:['발을 아예 디딜 수 없니?']},
+{m:0,e:'🤔',l:'다쳐서 상처가 났어요.',q:{ask:'상처가 깊거나 진물이 많이 나니?',a:[['아니요, 쓸린 정도예요.',0],['네, 깊고 진물이 많이 나요.',16]]},s:['상처가 깊거나 진물이 많이 나니?']}
+);
+['어지럽거나 토할 것 같니?','눈이 가려운가요?','발을 아예 디딜 수 없니?','상처가 깊거나 진물이 많이 나니?'].forEach(g=>{const s=document.createElement('span');s.textContent=g;s.onclick=()=>{clearOn();show('🗣️ 보건지도',[g],'환자에게 건네는 말입니다.')};gi.appendChild(s)});
+function build(){const lv=n=>PAT.map((p,i)=>i).filter(i=>!PAT[i].q&&(c=>n==1?c<=2:n==2?c==3:c>=4)(PAT[i].s.length));
+const iv=SH(PAT.map((p,i)=>i).filter(i=>PAT[i].q));
+const q=SH([...lv(1),...lv(1)]).slice(0,10).map(i=>({i}));const ev=SH([0,1,2,3]);
+[[2,ev.slice(0,2),iv.slice(0,2)],[3,ev.slice(2),iv.slice(2)]].forEach(([n,es,ivs])=>{const a=SH(lv(n)).slice(0,6).map(i=>({i}));[...es.map(e=>({e})),...ivs.map(i=>({i}))].forEach(x=>a.splice(Math.floor(Math.random()*(a.length+1)),0,x));q.push(...a)});return q}
+function startGame(n){G={on:true,n:n,h:3,c:0,m:5,q:build(),st:null,f:'',ln:'',iv:0,rest:0,s:Date.now(),end:Date.now()+600000};G.tm=setInterval(()=>{hud();if(G.rest){if(Date.now()>=G.rest){G.rest=0;G.h=3;next()}else restShow()}if(Date.now()>=G.end)end(2)},1000);hud();next()}
+function loadP(){const p=PAT[G.pl[G.pi]];G.st=p.s.map(x=>x.split('|'));G.k=0;G.f='';G.ln='';G.iv=p.q?1:0;card()}
+function card(){const p=PAT[G.pl[G.pi]];gb.innerHTML=`<div class='pc'><div class='pe'>${p.e}</div><div class='pl'>“${G.ln||p.l}”</div><div class='hint'>${G.iv?'보건지도로 환자에게 먼저 물어보세요':'필요한 처치 '+G.st.length+'단계 중 '+G.k+'단계 완료'}</div><div class='fb'>${G.f}</div></div>`;hud()}
+function lose(){G.st=null;G.rest=Date.now()+15000;restShow()}
+function restShow(){const r=Math.max(0,Math.ceil((G.rest-Date.now())/1000));gb.innerHTML=`<div class='pc'><div class='pe'>😵</div><div><b>하트를 모두 잃었어요. 잠깐 쉬어가요!</b></div><div class='hint'>${r}초 뒤에 하트 3개로 다시 시작해요. (시간은 계속 흘러요)</div></div>`;hud()}
+function act(id){if(!G.st)return;const p=PAT[G.pl[G.pi]];if(G.st[G.k].includes(id)){G.k++;G.f='✅ '+id;if(G.k>=G.st.length){if(G.iv){const q=p.q,a=q.a[Math.floor(Math.random()*q.a.length)],t=PAT[a[1]];G.iv=0;G.ln=a[0];G.pl[G.pi]=a[1];G.st=t.s.map(x=>x.split('|'));G.k=G.st[0].includes(q.ask)?1:0;G.f='💬 '+q.ask;return card()}G.st=null;G.c++;hud();return fin()}}else{G.h--;G.f=G.iv?'❌ 먼저 환자에게 물어봐야 해요. 하트 -1':'❌ 지금 필요한 처치가 아니에요. 하트 -1';if(G.h<=0)return lose()}card()}
+function choose(i){const e=G.ev,ok=i==e.a;if(!ok){G.h--;hud()}gb.innerHTML=`<div class='pc'><div><b>${ok?'✅ 정답!':'❌ 우선순위가 달라요. 하트 -1'}</b></div><div class='hint'>${e.w}</div><button class='gbtn' id='go'>처치 시작</button></div>`;document.getElementById('go').onclick=()=>G.h<=0?lose():startP([e.a,e.b])}
+function phase(){const e=(Date.now()-G.s)/1000;return e<100?1:e<200?2:e<300?3:4}
+function pickLv(n){const a=PAT.map((p,i)=>i).filter(i=>!PAT[i].q&&(c=>n==1?c<=2:n==2?c==3:c>=4)(PAT[i].s.length)),b=a.filter(i=>i!=G.last);return SH(b.length?b:a)[0]}
+function pickIv(){const a=PAT.map((p,i)=>i).filter(i=>PAT[i].q),b=a.filter(i=>i!=G.last);return SH(b.length?b:a)[0]}
+function pickEv(){G.ue=G.ue||[];let a=EV.map((x,i)=>i).filter(i=>!G.ue.includes(i));if(!a.length){G.ue=[];a=EV.map((x,i)=>i)}const i=SH(a)[0];G.ue.push(i);return i}
+function next(){if(!G.on)return;const p=phase(),r=Math.random();G.ph=p;let q;
+if(p==1)q={i:pickLv(1)};
+else if(p<4)q=r<.2?{e:pickEv()}:r<.35?{i:pickIv()}:{i:pickLv(p)};
+else q=r<.25?{e:pickEv()}:r<.4?{i:pickIv()}:{i:pickLv(1+Math.floor(Math.random()*3))};
+if(q.e!=null)evShow(EV[q.e]);else{G.last=q.i;startP([q.i])}}
+function hud(){if(!G.on){hd.textContent='';return}const r=Math.max(0,Math.ceil((G.end-Date.now())/1000));hd.textContent=G.n+' · ⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')+' · '+(G.ph>3?'혼합 출제':'LV.'+(G.ph||1))+' · 치료 '+G.c+'명 · '+'❤️'.repeat(G.h)+'🖤'.repeat(3-G.h)+' · 📖 '+G.m+'/5'}
+EV.push(
+{a:4,b:0,w:'화상은 빨리 식히어야 하므로 먼저 처치하고, 쓸린 상처는 그다음에 해요.'},
+{a:1,b:9,w:'열상은 출혈이 있고 상처가 벌어져 있어 먼저 처치하고, 안구건조는 잠시 기다릴 수 있어요.'},
+{a:12,b:17,w:'머리를 부딪힌 뒤 어지럽고 토할 것 같으면 머리 외상이 우선이라 먼저 보호자에게 연락해요.'},
+{a:15,b:5,w:'시야 이상을 동반한 심한 두통은 위험 신호라 먼저 확인하고, 염좌는 그다음에 처치해요.'},
+{a:6,b:10,w:'골절이 의심되면 먼저 고정해야 하고, 눈 가려움은 잠시 기다릴 수 있어요.'},
+{a:13,b:9,w:'어지러움은 컨디션 이상이라 먼저 확인하고, 안구건조는 잠시 기다릴 수 있어요.'}
+);
+const SHEET_URL='https://script.google.com/macros/s/AKfycbzh7A__1mcTL_8B-gFOkpq8NufbSe1AphYuxTe8BqeUSNfvbR7yl1gJXp0kwpvrNjDB/exec';/* 구글 시트 웹 앱 주소를 이 따옴표 안에 붙여 넣으세요 */
+async function save(r){try{if(SHEET_URL){await fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(r)});return}}catch(e){}try{if(DB){await DB.collection('scores').doc(r.ts+'-'+Math.random().toString(36).slice(2,7)).set(r);return}}catch(e){}try{const a=lget();a.push(r);localStorage.setItem('hr_rank',JSON.stringify(a.slice(-200)))}catch(e){}}
+async function ranks(){let a=[];try{if(SHEET_URL){a=await (await fetch(SHEET_URL)).json()}else if(DB){const s=await DB.collection('scores').orderBy('score','desc').limit(100).get();a=s.docs.map(d=>d.data())}else a=lget()}catch(e){a=lget()}return a.filter(r=>r&&typeof r.score=='number').sort((x,y)=>y.score-x.score||x.used-y.used).slice(0,10)}
+async function showRank(id,me){const a=await ranks(),el=document.getElementById(id);if(!el)return;el.innerHTML=`<div class='hint'>🏆 랭킹 TOP 10 ${(SHEET_URL||DB)?'(전체)':'(이 기기)'}</div>`+(a.length?`<ol class='rk'>`+a.map(r=>`<li class='${me&&r.name==me.name&&r.score==me.score&&r.used==me.used?'me':''}'>${esc(r.name)} — ${r.score}명 (${Math.floor(r.used/60)}분 ${r.used%60}초)</li>`).join('')+`</ol>`:`<div class='hint'>아직 기록이 없어요.</div>`)}
+function home(n){const v=typeof n=='string'?n:'';gb.innerHTML=`<div class='pc'><div class='pe'>🚑</div><div><b>골든타임 수호자</b></div><div class='hint'>이름을 입력하고 다음을 눌러주세요.</div><input id='nm' class='nm' maxlength='10' placeholder='이름을 입력하세요' value='${esc(v)}'><br><button class='gbtn' id='nx0'>다음</button> <button class='gbtn alt' id='rk2'>🏆 랭킹 보기</button><div id='rk'></div></div>`;document.getElementById('nx0').onclick=()=>{const x=document.getElementById('nm').value.trim();if(!x){document.getElementById('nm').focus();return}intro(x,0)};document.getElementById('rk2').onclick=()=>showRank('rk')}
+const SL=[['🎯','게임 목표','10분 동안 최대한 많은 환자를 치료하세요! 치료한 환자 수가 점수예요. 처음엔 쉽게, 점점 어려워져요.'],['❤️','하트','틀린 처치를 하면 하트가 1개씩 줄어요. 하트를 모두 잃으면 15초 쉬고 하트 3개로 다시 시작해요. 쉬는 동안에도 시간은 흘러요.'],['📖','매뉴얼','막히면 오른쪽 위 📖 버튼을 눌러 처치 방법을 볼 수 있어요. 단, 5번까지만 볼 수 있어요!'],['🩺','처치 방법','환자의 말을 잘 듣고, 필요한 물품과 보건지도를 순서대로 터치하세요. 증상이 애매하면 보건지도로 먼저 물어봐요. 환자가 두 명 오면 누구를 먼저 처치할지 골라요.']];
+function intro(n,k){const s=SL[k],last=k==SL.length-1;gb.innerHTML=`<div class='pc'><div class='pe'>${s[0]}</div><div><b>${s[1]}</b></div><div class='hint'>${s[2]}</div><div class='hint'>${k+1} / ${SL.length}</div><button class='gbtn alt' id='pv'>이전</button> <button class='gbtn' id='nx1'>${last?'보건실 둘러보기':'다음'}</button></div>`;document.getElementById('pv').onclick=()=>k?intro(n,k-1):home(n);document.getElementById('nx1').onclick=()=>last?tour(n):intro(n,k+1)}
+function tour(n){gb.innerHTML=`<div class='pc'><div class='pe'>🔍</div><div><b>보건실 둘러보기</b></div><div class='hint'>서랍, 투약 보관함, 세면대, 아이스팩, 보건지도를 눌러서 어디에 무엇이 있는지 확인해 보세요. 아직 시간은 가지 않고 하트도 줄어들지 않아요.</div><button class='gbtn' id='go0'>준비 완료! 근무 시작</button></div>`;document.getElementById('go0').onclick=()=>{clearOn();info.dataset.src='';info.innerHTML=`<p class='hint'>필요한 물품을 눌러 처치하세요.</p>`;startGame(n)}}
+function lose(){G.sv=G.st;G.st=null;G.rest=Date.now()+15000;restShow()}
+function resume(){if(G.sv){G.st=G.sv;G.sv=null;G.f='다시 도전해 봐요!';card()}else if(G.af){const f=G.af;G.af=null;f()}else next()}
+function startGame(n){G={on:true,n:n,h:3,c:0,m:5,q:[],st:null,f:'',ln:'',iv:0,rest:0,sv:null,af:null,s:Date.now(),end:Date.now()+600000};G.tm=setInterval(()=>{hud();if(G.rest){if(Date.now()>=G.rest){G.rest=0;G.h=3;resume()}else restShow()}if(Date.now()>=G.end)end(2)},1000);hud();next()}
+function choose(i){const e=G.ev,ok=i==e.a;if(!ok){G.h--;hud()}gb.innerHTML=`<div class='pc'><div><b>${ok?'✅ 정답!':'❌ 우선순위가 달라요. 하트 -1'}</b></div><div class='hint'>${e.w}</div><button class='gbtn' id='go'>처치 시작</button></div>`;document.getElementById('go').onclick=()=>{if(G.h<=0){G.af=()=>startP([e.a,e.b]);lose()}else startP([e.a,e.b])}}
+home();
+document.addEventListener('click',e=>{if(!G.st)return;const t=e.target.closest('.chip,.shelf,.bed,.sink,.ice,.guide .items span,#callTab,#call119,#info[data-src=d] .items span');if(!t)return;const id=t.classList.contains('shelf')?t.lastChild.textContent:t.classList.contains('bed')?'침대':t.classList.contains('sink')?'세면대':t.classList.contains('ice')?'아이스팩':t.id=='callTab'?'보호자 연락':t.id=='call119'?'119 신고':t.textContent.replace(/\s*\(코피.*\)$/,'');act(id)});
+document.getElementById('manBtn').onclick=()=>{if(G.on){if(G.m<=0){info.innerHTML=`<h3>📖 매뉴얼</h3><p class='hint'>매뉴얼을 5번 모두 사용했어요.</p>`;return}G.m--;hud()}manList()};
+const callTab=document.getElementById("callTab");
+callTab.onclick=()=>{clearOn();callTab.classList.add("on");show("📞 보호자 연락",null,"보호자 연락 내용은 준비 중입니다.")};
+</script>
+</body>
+</html>
